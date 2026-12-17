@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formosa Go｜台灣特色景點 × 行程規劃儀表板</title>
+<meta name="description" content="用儀表板交叉分析台灣特色景點，規劃並在線上分享你的台灣境內旅遊行程。">
+<meta property="og:title" content="Formosa Go｜台灣旅遊行程規劃">
+<meta property="og:description" content="真實景點照片、交叉資料分析、線上行程分享與後台用戶管理。">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#home"><span class="brand-mark">🧭</span><span>Formosa Go<small>台灣特色景點行銷 × 行程規劃</small></span></a>
+  <nav>
+    <a href="#dashboard">分析儀表板</a><a href="#spots">景點探索</a><a href="#planner">我的行程</a><a href="#admin">後台管理</a>
+  </nav>
+  <div class="session-box"><span id="sessionLabel">訪客模式</span><button id="topAuthBtn" class="btn ghost small">登入</button></div>
+</header>
+
+<main id="home">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">TAIWAN · REAL PLACES · SMART TRIPS</p>
+      <h1>把台灣，<br>排成一趟<span>剛剛好的旅行</span>。</h1>
+      <p>從台北101、九份燈火到太魯閣峽谷與澎湖雙心石滬——用真實照片認識景點，用儀表板交叉比較地區、類型、季節、預算與評分，再把行程直接分享到網路上。</p>
+      <div class="hero-actions"><a class="btn primary" href="#planner">開始規劃行程</a><a class="btn light" href="#dashboard">查看交叉分析</a></div>
+      <div class="hero-stats"><div><strong id="heroSpots">12</strong><span>精選景點</span></div><div><strong>5</strong><span>大旅遊區域</span></div><div><strong>線上</strong><span>分享行程連結</span></div></div>
+    </div>
+    <div class="hero-photo"><img src="https://www.taiwantourism.org/th/wp-content/uploads/2021/01/Sun-Moon-Lake-National-Scenic-Area-Xiangshang-Visitor-Center-5.jpeg" alt="日月潭真實景觀照片"><div class="photo-caption">日月潭 · 南投<br><small>真實景點照片</small></div></div>
+  </section>
+
+  <section id="dashboard" class="section">
+    <div class="section-head"><div><p class="eyebrow dark">DASHBOARD</p><h2>景點資料儀表板</h2><p>篩選任一維度，圖表、矩陣與景點卡會同步交叉更新。點矩陣儲存格可直接套用「地區 × 類型」篩選。</p></div><button class="btn ghost" id="resetFilters">清除全部篩選</button></div>
+
+    <div class="filters card">
+      <label>關鍵字<input id="fKeyword" type="search" placeholder="搜尋景點、城市、標籤"></label>
+      <label>地區<select id="fRegion"><option value="">全部地區</option></select></label>
+      <label>類型<select id="fCategory"><option value="">全部類型</option></select></label>
+      <label>適合季節<select id="fSeason"><option value="">全部季節</option><option>春</option><option>夏</option><option>秋</option><option>冬</option><option>全年</option></select></label>
+      <label>單點預算上限 <output id="budgetOut">NT$ 2,000</output><input id="fBudget" type="range" min="0" max="2000" step="100" value="2000"></label>
+      <label>排序<select id="fSort"><option value="popularity">熱門度</option><option value="rating">評分最高</option><option value="costAsc">預算最低</option><option value="costDesc">預算最高</option><option value="stay">停留時間</option></select></label>
+    </div>
+
+    <div class="kpis">
+      <article class="kpi"><span>符合景點</span><strong id="kCount">–</strong><small id="kCountSub"></small></article>
+      <article class="kpi"><span>平均評分</span><strong id="kRating">–</strong><small>滿分 5 分</small></article>
+      <article class="kpi"><span>平均單點預算</span><strong id="kCost">–</strong><small>門票／體驗估算</small></article>
+      <article class="kpi"><span>建議停留總時數</span><strong id="kStay">–</strong><small>全部加入時</small></article>
+      <article class="kpi accent"><span>已加入行程</span><strong id="kPlan">0</strong><small id="kPlanSub">尚未加入景點</small></article>
+    </div>
+
+    <div class="grid charts">
+      <article class="card chart-card"><div class="card-head"><h3>地區 × 指標</h3><select id="metricSelect"><option value="count">景點數</option><option value="rating">平均評分</option><option value="cost">平均預算</option><option value="popularity">平均熱門度</option></select></div><canvas id="regionChart" height="240" aria-label="各地區指標長條圖"></canvas></article>
+      <article class="card chart-card"><div class="card-head"><h3>預算 × 評分（泡泡＝熱門度）</h3><span class="hint">右上＝高評分高預算</span></div><canvas id="scatterChart" height="240" aria-label="預算與評分散佈圖"></canvas><p id="scatterNote" class="hint"></p></article>
+      <article class="card chart-card wide"><div class="card-head"><h3>地區 × 類型 交叉矩陣</h3><span class="hint">數字＝景點數，點選可篩選</span></div><div id="matrix" class="matrix-wrap"></div></article>
+      <article class="card chart-card"><div class="card-head"><h3>類型佔比</h3></div><div id="categoryBars"></div></article>
+      <article class="card chart-card"><div class="card-head"><h3>季節適遊分析</h3></div><div id="seasonBars"></div></article>
+    </div>
+  </section>
+
+  <section id="spots" class="section">
+    <div class="section-head"><div><p class="eyebrow dark">EXPLORE</p><h2>台灣特色景點</h2><p id="spotsSummary"></p></div></div>
+    <div id="spotGrid" class="spot-grid"></div>
+    <p class="source-note">照片為網路上的真實景點照片，來源頁面連結附於各卡片；預算、評分與熱門度為行銷規劃示範估算，出發前請再確認官方資訊。</p>
+  </section>
+
+  <section id="planner" class="section planner">
+    <div class="section-head"><div><p class="eyebrow dark">TRIP PLANNER</p><h2>我的台灣行程</h2><p>規劃完成後會直接顯示在這個網頁上，也能產生分享連結；朋友打開連結就能在線上看到同一份行程，不必下載檔案。</p></div></div>
+    <div class="planner-layout">
+      <div class="card planner-controls">
+        <label>行程名稱<input id="planTitle" value="我的台灣小旅行"></label>
+        <div class="two"><label>出發日期<input id="planDate" type="date"></label><label>天數<select id="planDays"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label></div>
+        <label>同行人數<input id="planPeople" type="number" min="1" max="50" value="2"></label>
+        <div class="plan-summary" id="planSummary"></div>
+        <button class="btn primary full" id="shareBtn">產生並複製分享連結</button>
+        <button class="btn ghost full" id="savePlanBtn">儲存到我的行程庫</button>
+        <button class="btn ghost full" id="demoPlanBtn">載入示範行程</button>
+        <button class="btn danger-ghost full" id="clearPlanBtn">清空行程</button>
+        <div id="shareBox" class="share-box" hidden><label>分享網址<input id="shareUrl" readonly></label><a id="openShare" class="btn light full" target="_blank" rel="noopener">在新分頁開啟分享頁</a></div>
+        <h3>已儲存行程</h3><div id="savedPlans" class="saved-plans"></div>
+      </div>
+      <div>
+        <div id="sharedBanner" class="shared-banner" hidden>你正在查看一份分享行程，已載入下方時間軸；你可以再調整並產生自己的分享連結。</div>
+        <div id="itinerary" class="itinerary"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="admin" class="section admin">
+    <div class="section-head"><div><p class="eyebrow dark">ADMIN CONSOLE</p><h2>後台管理</h2><p>登入後以儀表板方式管理用戶資料、角色、狀態與地區分布。</p></div></div>
+
+    <div id="loginView" class="login-layout">
+      <form id="loginForm" class="card auth-card">
+        <h3>後台登入</h3>
+        <label>Email<input id="loginEmail" type="email" required value="admin@formosago.tw" autocomplete="username"></label>
+        <label>密碼<input id="loginPassword" type="password" required value="admin123" autocomplete="current-password"></label>
+        <button class="btn primary full" type="submit">登入後台</button>
+        <p class="hint">示範管理員：admin@formosago.tw / admin123<br>示範一般用戶：traveler@formosago.tw / travel123</p>
+        <p id="loginError" class="error" role="alert"></p>
+      </form>
+      <form id="registerForm" class="card auth-card">
+        <h3>註冊新用戶</h3>
+        <label>姓名<input id="regName" required placeholder="例如：林小美"></label>
+        <label>Email<input id="regEmail" type="email" required placeholder="you@example.com"></label>
+        <label>密碼<input id="regPassword" type="password" required minlength="6" placeholder="至少 6 碼"></label>
+        <label>居住地區<select id="regRegion"><option>北部</option><option>中部</option><option>南部</option><option>東部</option><option>離島</option><option>海外</option></select></label>
+        <button class="btn light full" type="submit">註冊並登入</button>
+        <p id="registerMsg" class="hint"></p>
+      </form>
+    </div>
+
+    <div id="adminView" hidden>
+      <div class="admin-toolbar card">
+        <div><strong id="welcomeText"></strong><span id="roleText" class="badge"></span></div>
+        <div class="toolbar-actions"><a class="btn ghost small" href="#dashboard">回前台儀表板</a><button id="logoutBtn" class="btn danger small">登出</button></div>
+      </div>
+      <div class="kpis">
+        <article class="kpi"><span>用戶總數</span><strong id="aUsers">–</strong><small>含管理員</small></article>
+        <article class="kpi"><span>啟用中用戶</span><strong id="aActive">–</strong><small id="aActiveRate"></small></article>
+        <article class="kpi"><span>管理員</span><strong id="aAdmins">–</strong><small>具後台權限</small></article>
+        <article class="kpi"><span>本月新增</span><strong id="aNew">–</strong><small>依註冊日期</small></article>
+        <article class="kpi accent"><span>已儲存行程</span><strong id="aPlans">–</strong><small>此瀏覽器行程庫</small></article>
+      </div>
+      <div class="grid charts">
+        <article class="card chart-card"><div class="card-head"><h3>用戶地區分布</h3></div><canvas id="userRegionChart" height="220"></canvas></article>
+        <article class="card chart-card"><div class="card-head"><h3>角色 × 狀態</h3></div><div id="roleStatusBars"></div></article>
+        <article class="card chart-card wide"><div class="card-head"><h3>地區 × 角色 交叉表</h3><span class="hint">點選儲存格篩選用戶</span></div><div id="userMatrix" class="matrix-wrap"></div></article>
+      </div>
+
+      <div class="card user-manager">
+        <div class="card-head wrap"><h3>用戶資料管理</h3><button id="addUserBtn" class="btn primary small">＋ 新增用戶</button></div>
+        <div class="filters compact">
+          <label>搜尋<input id="uKeyword" type="search" placeholder="姓名或 Email"></label>
+          <label>地區<select id="uRegion"><option value="">全部</option></select></label>
+          <label>角色<select id="uRole"><option value="">全部</option><option value="admin">管理員</option><option value="user">一般用戶</option></select></label>
+          <label>狀態<select id="uStatus"><option value="">全部</option><option value="active">啟用</option><option value="suspended">停用</option></select></label>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>用戶</th><th>地區</th><th>角色</th><th>狀態</th><th>註冊日期</th><th>最後登入</th><th>操作</th></tr></thead><tbody id="userTable"></tbody></table></div>
+        <p class="hint">GitHub Pages 為靜態網站：此後台資料儲存在目前瀏覽器的 localStorage，適合展示與單機管理；正式多用戶營運需串接後端資料庫與身分驗證服務。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><strong>Formosa Go</strong><span>台灣特色景點網路行銷 × 行程規劃儀表板</span><a href="#admin">後台登入</a></footer>
+
+<dialog id="userDialog">
+  <form id="userForm" method="dialog">
+    <h3 id="userDialogTitle">編輯用戶</h3><input type="hidden" id="editId">
+    <label>姓名<input id="editName" required></label>
+    <label>Email<input id="editEmail" type="email" required></label>
+    <label>地區<select id="editRegion"><option>北部</option><option>中部</option><option>南部</option><option>東部</option><option>離島</option><option>海外</option></select></label>
+    <label>角色<select id="editRole"><option value="user">一般用戶</option><option value="admin">管理員</option></select></label>
+    <label>狀態<select id="editStatus"><option value="active">啟用</option><option value="suspended">停用</option></select></label>
+    <label id="editPasswordWrap">密碼（新增必填；編輯留空不變更）<input id="editPassword" type="password" minlength="6"></label>
+    <p id="userFormError" class="error"></p>
+    <div class="dialog-actions"><button type="button" class="btn ghost" id="cancelUser">取消</button><button class="btn primary" type="submit">儲存</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
