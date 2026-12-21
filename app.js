@@ -121,15 +121,15 @@ async function seedUsers(){
   if(localStorage.getItem(USER_KEY))return;
   const now=new Date(),iso=d=>d.toISOString().slice(0,10);
   const seeds=[
-    ['系統管理員','admin@formosago.tw','admin123','北部','admin','active',-90],
-    ['王小旅','traveler@formosago.tw','travel123','中部','user','active',-12],
-    ['林小美','mei@example.com','travel123','南部','user','active',-5],
-    ['陳志豪','hao@example.com','travel123','北部','user','active',-2],
-    ['高山青','mountain@example.com','travel123','東部','user','suspended',-35],
-    ['海島客','island@example.com','travel123','離島','user','active',0]
+    ['系統管理員','admin@formosago.tw','04f574914c5bef2e9b262cc000b75a4ad50103d3ebc7d23ca2f423e9bea413bb','北部','admin','active',-90],
+    ['王小旅','traveler@formosago.tw','66caed0326f193d03414acc3551a72a5c373f44c80e35f0cd027780ed21cefc2','中部','user','active',-12],
+    ['林小美','mei@example.com','66caed0326f193d03414acc3551a72a5c373f44c80e35f0cd027780ed21cefc2','南部','user','active',-5],
+    ['陳志豪','hao@example.com','66caed0326f193d03414acc3551a72a5c373f44c80e35f0cd027780ed21cefc2','北部','user','active',-2],
+    ['高山青','mountain@example.com','66caed0326f193d03414acc3551a72a5c373f44c80e35f0cd027780ed21cefc2','東部','user','suspended',-35],
+    ['海島客','island@example.com','66caed0326f193d03414acc3551a72a5c373f44c80e35f0cd027780ed21cefc2','離島','user','active',0]
   ];
   const users=[];
-  for(const [name,email,pw,region,role,status,daysAgo] of seeds)users.push({id:crypto.randomUUID?.()||String(Date.now()+Math.random()),name,email,passwordHash:await hashPassword(pw),region,role,status,createdAt:iso(new Date(now.getTime()+daysAgo*864e5)),lastLogin:status==='active'?iso(now):''});
+  for(const [name,email,passwordHash,region,role,status,daysAgo] of seeds)users.push({id:crypto.randomUUID?.()||String(Date.now()+Math.random()),name,email,passwordHash,region,role,status,createdAt:iso(new Date(now.getTime()+daysAgo*864e5)),lastLogin:status==='active'?iso(now):''});
   localStorage.setItem(USER_KEY,JSON.stringify(users));
 }
 function users(){try{return JSON.parse(localStorage.getItem(USER_KEY)||'[]')}catch{return[]}}

@@ -95,10 +95,10 @@
     <div id="loginView" class="login-layout">
       <form id="loginForm" class="card auth-card">
         <h3>後台登入</h3>
-        <label>Email<input id="loginEmail" type="email" required value="admin@formosago.tw" autocomplete="username"></label>
-        <label>密碼<input id="loginPassword" type="password" required value="admin123" autocomplete="current-password"></label>
+        <label>Email<input id="loginEmail" type="email" required placeholder="請輸入管理員 Email" autocomplete="username"></label>
+        <label>密碼<input id="loginPassword" type="password" required placeholder="••••••••" autocomplete="current-password"></label>
         <button class="btn primary full" type="submit">登入後台</button>
-        <p class="hint">示範管理員：admin@formosago.tw / admin123<br>示範一般用戶：traveler@formosago.tw / travel123</p>
+        <p class="hint">請使用管理員帳號登入。密碼已遮蔽，不會顯示在頁面上。</p>
         <p id="loginError" class="error" role="alert"></p>
       </form>
       <form id="registerForm" class="card auth-card">
