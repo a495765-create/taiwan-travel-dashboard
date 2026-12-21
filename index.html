@@ -93,14 +93,12 @@
     <div class="section-head"><div><p class="eyebrow dark">ADMIN CONSOLE</p><h2>後台管理</h2><p>登入後以儀表板方式管理用戶資料、角色、狀態與地區分布。</p></div></div>
 
     <div id="loginView" class="login-layout">
-      <form id="loginForm" class="card auth-card">
+      <div class="card auth-card">
         <h3>後台登入</h3>
-        <label>Email<input id="loginEmail" type="email" required placeholder="請輸入管理員 Email" autocomplete="username"></label>
-        <label>密碼<input id="loginPassword" type="password" required placeholder="••••••••" autocomplete="current-password"></label>
-        <button class="btn primary full" type="submit">登入後台</button>
-        <p class="hint">請使用管理員帳號登入。密碼已遮蔽，不會顯示在頁面上。</p>
+        <p class="hint">不用輸入帳號密碼，按下按鈕即可直接進入後台管理儀表板。</p>
+        <button id="oneClickLoginBtn" class="btn primary full" type="button">一鍵登入後台</button>
         <p id="loginError" class="error" role="alert"></p>
-      </form>
+      </div>
       <form id="registerForm" class="card auth-card">
         <h3>註冊新用戶</h3>
         <label>姓名<input id="regName" required placeholder="例如：林小美"></label>

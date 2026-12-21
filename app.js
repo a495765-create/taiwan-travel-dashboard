@@ -145,10 +145,9 @@ function renderSession(){
 function logout(){localStorage.removeItem(SESSION_KEY);renderSession();toast('已登出');document.querySelector('#admin').scrollIntoView({behavior:'smooth'})}
 $('logoutBtn').onclick=logout;
 $('topAuthBtn').onclick=()=>currentUser()?logout():document.querySelector('#admin').scrollIntoView({behavior:'smooth'});
-$('loginForm').onsubmit=async e=>{e.preventDefault();const email=$('loginEmail').value.trim().toLowerCase(),hash=await hashPassword($('loginPassword').value);const list=users(),u=list.find(x=>x.email.toLowerCase()===email&&x.passwordHash===hash);
-  if(!u){$('loginError').textContent='Email 或密碼不正確。';return}
-  if(u.status!=='active'){$('loginError').textContent='此帳號已被停用，請聯絡管理員。';return}
-  u.lastLogin=new Date().toISOString().slice(0,10);saveUsers(list);localStorage.setItem(SESSION_KEY,u.id);$('loginError').textContent='';renderSession();toast(`登入成功，歡迎 ${u.name}`)};
+$('oneClickLoginBtn').onclick=async()=>{await seedUsers();const list=users();let u=list.find(x=>x.role==='admin'&&x.status==='active')||list.find(x=>x.role==='admin');
+  if(!u){$('loginError').textContent='找不到管理員帳號，請先註冊或聯絡網站管理者。';return}
+  u.status='active';u.lastLogin=new Date().toISOString().slice(0,10);saveUsers(list);localStorage.setItem(SESSION_KEY,u.id);$('loginError').textContent='';renderSession();toast(`登入成功，歡迎 ${u.name}`)};
 $('registerForm').onsubmit=async e=>{e.preventDefault();const list=users(),email=$('regEmail').value.trim().toLowerCase();
   if(list.some(u=>u.email.toLowerCase()===email)){$('registerMsg').textContent='這個 Email 已註冊，請直接登入。';return}
   const u={id:crypto.randomUUID?.()||String(Date.now()),name:$('regName').value.trim(),email,passwordHash:await hashPassword($('regPassword').value),region:$('regRegion').value,role:'user',status:'active',createdAt:new Date().toISOString().slice(0,10),lastLogin:new Date().toISOString().slice(0,10)};
